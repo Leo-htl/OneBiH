@@ -1,0 +1,126 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One UI 9 Sandbox</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;user-select:none;-webkit-user-drag:none}
+body{background:#cfd6de;height:100vh;height:100dvh;overflow:hidden;font-family:Figtree,sans-serif;color:#333}
+@media(prefers-color-scheme:dark){body{background:#171b22}}
+#phone{position:absolute;left:50%;top:50%;width:1480px;height:2800px;margin:-1295px 0 0 -740px;transform-origin:740px 1295px}
+#screen{position:absolute;left:200px;top:200px;width:1080px;height:2400px;border-radius:105px;overflow:hidden;background:#b4c0cc;touch-action:none}
+.full{position:absolute;inset:0}
+img{display:block}
+#frame{position:absolute;inset:0;pointer-events:none;z-index:9}
+.ab{position:absolute;cursor:pointer}
+.icon{width:187px;transition:transform .15s}.icon:active{transform:scale(.88)}
+#app{position:absolute;inset:0;z-index:2;overflow:hidden;background:#f0f0f0;display:none}
+#body{position:absolute;left:0;top:120px;width:1080px;height:2280px}
+#status{position:absolute;left:35px;top:40px;width:1008px;height:46px;z-index:6}
+#status img{width:1008px;clip-path:inset(0 0 0 12.3%)}
+#status b{position:absolute;left:0;top:-4px;font:600 46px/54px Figtree}
+#pill{left:300px;top:2340px;width:480px;height:60px;z-index:7}
+#pill:after{content:"";position:absolute;left:51px;top:37px;width:378px;height:12px;border-radius:9px;background:#6b7280}
+#lock{z-index:4;background:radial-gradient(circle at 105% 70%,#7ea9df 0,#dde3ea 45%,#d9a5b0 64%,#c2c8ce 64.3%);transition:transform .4s,opacity .4s;text-align:center;color:#537792;cursor:grab}
+#lock.off{transform:translateY(-100%);opacity:0;pointer-events:none}
+#lock div{position:absolute;width:100%}
+#qs{z-index:5;background:#8b97aaee;transform:translateY(-101%);transition:transform .3s;padding:220px 60px;display:grid;grid-template-columns:1fr 1fr;gap:40px;align-content:start}
+#qs.on{transform:none}
+button{font:600 46px Figtree;border:0;border-radius:90px;height:180px;background:#ffffff99;color:#333;cursor:pointer}
+button[aria-pressed=true]{background:#3e5f9e;color:#fff}
+input[type=range]{grid-column:span 2;width:100%;height:90px}
+#dim{z-index:8;background:#000;opacity:0;pointer-events:none}
+.msg{font-size:54px;text-align:center;padding:800px 100px}
+#num{position:absolute;top:420px;width:100%;text-align:center;font-size:100px}
+#pop{position:absolute;left:140px;top:900px;width:800px;padding:60px;border-radius:100px;background:#eef1f6f2;z-index:3;display:none;grid-template-columns:repeat(3,1fr);gap:50px;text-align:center;font-size:36px}
+#pop i{display:block;width:170px;height:170px;margin:0 auto 12px;border-radius:55px;background:url(a/folder.png)}
+video{width:100%;height:100%;object-fit:cover;background:#000}
+</style>
+<div id="phone">
+<div id="screen">
+ <div id="home" class="full">
+  <img class="full" src="a/wall.jpg" style="width:1080px;height:2400px">
+  <svg class="full" viewBox="0 0 1080 2400" font-family="Anton" font-size="660">
+   <text id="hh" x="197" y="776" textLength="682" lengthAdjust="spacingAndGlyphs" fill="none" stroke="#fff" stroke-width="9"></text>
+   <text id="mm" x="212" y="1528" textLength="662" lengthAdjust="spacingAndGlyphs" fill="#fff"></text></svg>
+  <img class="ab" src="a/s21.png" style="left:292px;top:715px;width:505px">
+  <img class="ab" src="a/search.png" id="search" style="left:71px;top:1922px;width:938px">
+  <div id="icons"></div>
+  <div id="pop"></div>
+ </div>
+ <div id="app"><div id="body"></div></div>
+ <div id="lock" class="full"><div id="date" style="top:345px;font:600 60px Figtree"></div><div id="lt" style="top:420px;font:270px Anton"></div><div style="top:2200px;font-size:48px">Swipe up to unlock</div></div>
+ <div id="qs" class="full"></div>
+ <div id="status"><img src="a/status.png"><b id="st"></b></div>
+ <div id="pill" class="ab" aria-label="Home"></div>
+ <div id="dim" class="full"></div>
+</div>
+<img id="frame" src="a/frame.png" alt="">
+<div class="ab" id="power" title="Lock" style="left:1205px;top:995px;width:50px;height:165px;z-index:10"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let scale=1,open=null,stream=null;
+function fit(){scale=Math.min(innerWidth/1140,innerHeight/2360);$('phone').style.transform=`scale(${scale})`}
+addEventListener('resize',fit);fit();
+function tick(){const d=new Date,h=String(d.getHours()).padStart(2,'0'),m=String(d.getMinutes()).padStart(2,'0');
+$('hh').textContent=h;$('mm').textContent=m;$('st').textContent=$('lt').textContent=h+':'+m;
+$('date').textContent=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'long'})}
+tick();setInterval(tick,1000);
+
+const X=[72,322,572,820];
+['store','gallery','play','folder','phone','messages','internet','camera'].forEach((n,i)=>{
+ const e=new Image;e.src=`a/${n}.png`;e.alt=n;e.className='ab icon';
+ e.style.left=X[i%4]+'px';e.style.top=(i<4?1639:2126)+'px';
+ e.onclick=()=>n=='folder'?$('pop').style.display='grid':launch(n,e);$('icons').append(e)});
+
+['Google','Chrome','Gmail','Photos','YouTube'].forEach((n,i)=>{
+ const d=document.createElement('div'),x=[205,575,948][i%3],y=i<3?205:572;
+ d.className='ab';d.innerHTML=`<i style="background-size:820px;background-position:${-x*820/1448}px ${-y*820/1448}px"></i>${n}`;
+ d.onclick=()=>launch(n,d);$('pop').append(d)});
+
+function frames(el){const r=el.getBoundingClientRect(),s=$('screen').getBoundingClientRect(),
+ x=(r.left-s.left)/scale,y=(r.top-s.top)/scale,w=r.width/scale,h=r.height/scale;
+ return[{clipPath:`inset(${y}px ${1080-x-w}px ${2400-y-h}px ${x}px round 70px)`,opacity:.4},{clipPath:'inset(0px 0px 0px 0px round 105px)',opacity:1}]}
+const ease={duration:380,easing:'cubic-bezier(.2,.9,.25,1)'};
+
+function launch(n,el){
+ if(open)return;open=el;const b=$('body'),a=$('app');b.innerHTML='';
+ const shot={phone:'#f0f0f0',play:'#fff',messages:'#ebeef5',gallery:'#f0f0f0'};
+ a.style.background=shot[n]||'#f0f0f0';
+ if(shot[n])b.innerHTML=`<img src="a/${n}-app.jpg" width="1080">`;
+ else if(n=='camera'){b.innerHTML='<video autoplay playsinline muted></video>';
+  navigator.mediaDevices?.getUserMedia({video:true}).then(s=>{if(open!==el)return s.getTracks().forEach(t=>t.stop());stream=s;b.firstChild.srcObject=s}).catch(()=>b.innerHTML='<p class="msg">Allow camera access to use the camera.</p>')||(b.innerHTML='<p class="msg">Camera needs HTTPS.</p>')}
+ else b.innerHTML=`<p class="msg">${n=='store'?'Galaxy Store':n[0].toUpperCase()+n.slice(1)}<br><br>Nothing here yet.</p>`;
+ if(n=='phone')dialer(b);
+ a.style.display='block';a.animate(frames(el),ease)}
+
+function home(){
+ $('qs').classList.remove('on');$('pop').style.display='none';
+ if(!open)return;const el=open;open=null;
+ if(el.closest('#pop')){done()}else $('app').animate(frames(el).reverse(),ease).onfinish=done;
+ function done(){if(open)return;$('app').style.display='none';stream?.getTracks().forEach(t=>t.stop());stream=null;
+  el.animate([{transform:'scale(1.15)'},{transform:'scale(1)'}],250)}}
+
+function dialer(b){
+ const out=document.createElement('div');out.id='num';b.append(out);
+ const hit=(x,y,fn,label)=>{const d=document.createElement('button');d.className='ab';d.ariaLabel=label;
+  d.style.cssText=`left:${x-100}px;top:${y-220}px;width:200px;height:200px;background:transparent`;d.onclick=fn;b.append(d)};
+ [...'123456789*0#'].forEach((k,i)=>hit([233,539,845][i%3],1085+225*(i/3|0),()=>out.textContent=(out.textContent+k).slice(-16),k));
+ hit(539,1988,()=>{if(out.textContent)out.innerHTML='Calling…<br>'+out.textContent},'Call');
+ out.onclick=()=>out.textContent=out.textContent.slice(0,-1)}
+
+['Wi-Fi','Bluetooth','Flashlight','Sound'].forEach((n,i)=>{const q=document.createElement('button');q.textContent=n;q.ariaPressed=i<2;
+ q.onclick=()=>q.ariaPressed=q.ariaPressed!='true';$('qs').append(q)});
+const r=document.createElement('input');r.type='range';r.min=20;r.max=100;r.value=100;r.ariaLabel='Brightness';
+r.oninput=()=>$('dim').style.opacity=(100-r.value)/120;$('qs').append(r);
+
+$('search').onclick=()=>{const q=prompt('Search Google');if(q)window.open('https://www.google.com/search?q='+encodeURIComponent(q))};
+$('power').onclick=()=>{home();$('lock').classList.toggle('off')};
+$('pop').onclick=e=>{if(e.target.id=='pop')$('pop').style.display='none'};
+let y0=null;
+$('screen').addEventListener('pointerdown',e=>y0=(e.clientY-$('screen').getBoundingClientRect().top)/scale);
+addEventListener('pointerup',e=>{if(y0===null)return;const y=(e.clientY-$('screen').getBoundingClientRect().top)/scale,d=y-y0;
+ if(d<-150){if(!$('lock').classList.contains('off'))$('lock').classList.add('off');else if($('qs').classList.contains('on')||y0>2150)home()}
+ else if(d>150&&y0<250&&$('lock').classList.contains('off'))$('qs').classList.add('on');y0=null});
+$('pill').onclick=home;
+addEventListener('keydown',e=>{if(e.key=='Escape')home()});
+</script>
