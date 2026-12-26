@@ -45,6 +45,11 @@ video{width:100%;height:100%;object-fit:cover;background:#000}
 .win{display:block}
 #pop{backdrop-filter:blur(40px);background:#eef1f6b8!important}
 #home>img.full{transition:translate .25s;scale:1.05}
+.scr{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none}
+.scr *{touch-action:pan-y}
+.view{position:absolute;left:0;top:-120px;width:1080px;height:2400px;background:url(viewer.jpg);z-index:3}
+.view img{position:absolute;object-fit:contain}
+.view *{touch-action:none}
 </style>
 <div id="stage" style="position:fixed;inset:0;overflow:hidden">
 <div id="phone">
@@ -123,7 +128,8 @@ function launch(n,el){
  const rec={el,win:a,sp,amt:0,at:pos(el)};open=rec;live.set(el,rec);$('screen').insertBefore(a,$('lock'));$('screen').insertBefore(sp,$('lock'));
  a.style.background={play:'#fff',messages:'#ebeef5',google:'#fff',camera:'#000'}[n]||'#f0f0f0';
  $('status').style.filter=n=='camera'?'invert(1)':'';
- if(['phone','play','messages','gallery'].includes(n))b.innerHTML=`<img src="${n}-app.jpg" width="1080">`;
+ if(n=='gallery')gallery(b);
+ else if(['phone','play','messages'].includes(n))b.innerHTML=`<img src="${n}-app.jpg" width="1080">`;
  else if(n=='google'){b.innerHTML='<img src="google-app.jpg" style="margin-top:-120px;width:1080px">';spot(b,50,400,980,224,'Search',search)}
  else if(n=='camera'){b.innerHTML='<img src="camera-app.jpg" style="margin-top:-120px;width:1080px"><div style="position:absolute;top:108px;width:1080px;height:1440px;overflow:hidden"><video autoplay playsinline muted style="background:transparent"></video></div>';
   [['.5',360,1],['1',445,1],['2',540,2],['3',625,3]].forEach(([z,x,k])=>spot(b,x,1600,90,100,'Zoom '+z,()=>b.querySelector('video').style.transform=`scale(${k})`));
@@ -150,6 +156,33 @@ function unlock(){const l=$('lock');if(l.classList.contains('off'))return;
  document.querySelectorAll('#home>svg,#home>img.ab,#icons>img').forEach(e=>{const y=parseFloat(e.style.top)||200,x=parseFloat(e.style.left)||446;
   e.animate([{opacity:0,transform:`translate(${(x+94-540)*.45}px,${180+y*.12}px) scale(.55)`,filter:'blur(18px)'},{opacity:1,transform:'none',filter:'blur(0)'}],{duration:480,delay:(2200-y)*.05,easing:spring,fill:'backwards'})})}
 function lockIt(){const l=$('lock');home();l.style.transform='';l.classList.remove('off')}
+
+const PHOTOS=['photo1.jpg','photo2.jpg','photo3.jpg'];
+function gallery(b){
+ b.innerHTML='<div class="scr"><div style="position:relative;height:7260px"><img src="gallery-long.jpg" width="1080"></div></div><img src="gallery-nav.png" style="position:absolute;left:86px;top:2043px;width:910px">';
+ const sc=b.firstChild;let y=null,top0=0,moved=false;
+ PHOTOS.forEach((src,i)=>{const t=spot(sc.firstChild,[3,271,543][i],980,266,268,'Open photo '+(i+1),()=>{if(!moved)viewer(b,i,t)});t.style.borderRadius='0';t.style.background=`url(${src}) center/cover`});
+ sc.onpointerdown=e=>{moved=false;y=e.clientY;top0=sc.scrollTop};
+ sc.onpointermove=e=>{if(y===null)return;const d=(e.clientY-y)/scale;if(Math.abs(d)>12)moved=true;if(e.pointerType=='mouse')sc.scrollTop=top0-d};
+ sc.onpointerup=sc.onpointerleave=()=>y=null}
+
+function viewer(b,i,from){
+ const v=document.createElement('div');v.className='view';b.append(v);
+ const pic=new Image;pic.style.cssText='left:0;top:320px;width:1080px;height:1640px';v.append(pic);
+ const thumbs=PHOTOS.map((src,k)=>{const t=new Image;t.src=src;t.style.cssText='object-fit:cover;border-radius:12px;cursor:pointer';t.onclick=()=>show(k);v.append(t);return t});
+ const liked=new Set;let turn=0;
+ const heart=spot(v,130,2185,125,125,'Favourite',()=>{liked.has(i)?liked.delete(i):liked.add(i);mark()});
+ const mark=()=>{heart.textContent=liked.has(i)?'♥':'';heart.style.cssText+=';color:#e53950;font-size:110px;line-height:118px;background:'+(liked.has(i)?'#fcfbfe':'transparent')};
+ function show(k){i=(k+3)%3;turn=0;pic.style.rotate=pic.style.scale='';pic.src=PHOTOS[i];pic.alt='Photo '+(i+1);
+  thumbs.forEach((t,j)=>{const on=j==i;Object.assign(t.style,{left:(355+j*128-(on?9:0))+'px',top:(on?2000:2012)+'px',width:(on?99:81)+'px',height:(on?130:108)+'px'})});mark()}
+ spot(v,36,145,144,144,'Back',()=>v.animate([{opacity:1},{opacity:0,transform:'scale(.9)'}],180).onfinish=()=>v.remove());
+ spot(v,792,145,144,144,'Rotate',()=>{turn+=90;pic.style.rotate=turn+'deg';pic.style.scale=turn%180?.66:1});
+ spot(v,650,2185,125,125,'Share',()=>navigator.share?.({title:'OneUI 9 Sandbox',url:location.href}).catch(()=>{}));
+ let x=null;pic.onpointerdown=e=>{x=e.clientX;pic.setPointerCapture(e.pointerId)};
+ pic.onpointerup=e=>{const d=(e.clientX-x)/scale;if(x!==null&&Math.abs(d)>120){const step=d<0?1:-1;show(i+step);pic.animate([{translate:step*600+'px',opacity:0},{translate:'0',opacity:1}],220)}x=null};
+ show(i);
+ const r=from.getBoundingClientRect(),s=v.getBoundingClientRect(),k=s.width/1080;
+ pic.animate([{transform:`translate(${(r.left+r.width/2-s.left)/k-540}px,${(r.top+r.height/2-s.top)/k-1140}px) scale(.25)`,opacity:.3},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.2,.9,.25,1)'})}
 
 function dialer(b){
  const out=document.createElement('div');out.id='num';b.append(out);
