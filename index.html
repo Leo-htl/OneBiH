@@ -34,6 +34,7 @@ input[type=range]{grid-column:span 2;width:100%;height:90px}
 #pop i{display:block;width:170px;height:170px;margin:0 auto 12px;border-radius:55px;background:url(folder.png)}
 video{width:100%;height:100%;object-fit:cover;background:#000}
 </style>
+<div id="stage" style="position:fixed;inset:0;overflow:hidden">
 <div id="phone">
 <div id="screen">
  <div id="home" class="full">
@@ -56,11 +57,12 @@ video{width:100%;height:100%;object-fit:cover;background:#000}
 <img id="frame" src="frame.png" alt="">
 <div class="ab" id="power" title="Lock" style="left:1205px;top:995px;width:50px;height:165px;z-index:10"></div>
 </div>
+</div>
 <script>
 const $=id=>document.getElementById(id);
 let scale=1,open=null,stream=null;
-function fit(){scale=Math.min(innerWidth/1140,innerHeight/2360);$('phone').style.transform=`scale(${scale})`}
-addEventListener('resize',fit);fit();
+function fit(){const b=$('stage');scale=Math.min(b.clientWidth/1180,b.clientHeight/2450,.34);$('phone').style.transform=`scale(${scale})`}
+new ResizeObserver(fit).observe($('stage'));fit();
 function tick(){const d=new Date,h=String(d.getHours()).padStart(2,'0'),m=String(d.getMinutes()).padStart(2,'0');
 $('hh').textContent=h;$('mm').textContent=m;$('st').textContent=$('lt').textContent=h+':'+m;
 $('date').textContent=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'long'})}
