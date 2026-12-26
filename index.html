@@ -31,29 +31,29 @@ input[type=range]{grid-column:span 2;width:100%;height:90px}
 .msg{font-size:54px;text-align:center;padding:800px 100px}
 #num{position:absolute;top:420px;width:100%;text-align:center;font-size:100px}
 #pop{position:absolute;left:140px;top:900px;width:800px;padding:60px;border-radius:100px;background:#eef1f6f2;z-index:3;display:none;grid-template-columns:repeat(3,1fr);gap:50px;text-align:center;font-size:36px}
-#pop i{display:block;width:170px;height:170px;margin:0 auto 12px;border-radius:55px;background:url(a/folder.png)}
+#pop i{display:block;width:170px;height:170px;margin:0 auto 12px;border-radius:55px;background:url(folder.png)}
 video{width:100%;height:100%;object-fit:cover;background:#000}
 </style>
 <div id="phone">
 <div id="screen">
  <div id="home" class="full">
-  <img class="full" src="a/wall.jpg" style="width:1080px;height:2400px">
+  <img class="full" src="wall.jpg" style="width:1080px;height:2400px">
   <svg class="full" viewBox="0 0 1080 2400" font-family="Anton" font-size="660">
    <text id="hh" x="197" y="776" textLength="682" lengthAdjust="spacingAndGlyphs" fill="none" stroke="#fff" stroke-width="9"></text>
    <text id="mm" x="212" y="1528" textLength="662" lengthAdjust="spacingAndGlyphs" fill="#fff"></text></svg>
-  <img class="ab" src="a/s21.png" style="left:292px;top:715px;width:505px">
-  <img class="ab" src="a/search.png" id="search" style="left:71px;top:1922px;width:938px">
+  <img class="ab" src="s21.png" style="left:292px;top:715px;width:505px">
+  <img class="ab" src="search.png" id="search" style="left:71px;top:1922px;width:938px">
   <div id="icons"></div>
   <div id="pop"></div>
  </div>
  <div id="app"><div id="body"></div></div>
  <div id="lock" class="full"><div id="date" style="top:345px;font:600 60px Figtree"></div><div id="lt" style="top:420px;font:270px Anton"></div><div style="top:2200px;font-size:48px">Swipe up to unlock</div></div>
  <div id="qs" class="full"></div>
- <div id="status"><img src="a/status.png"><b id="st"></b></div>
+ <div id="status"><img src="status.png"><b id="st"></b></div>
  <div id="pill" class="ab" aria-label="Home"></div>
  <div id="dim" class="full"></div>
 </div>
-<img id="frame" src="a/frame.png" alt="">
+<img id="frame" src="frame.png" alt="">
 <div class="ab" id="power" title="Lock" style="left:1205px;top:995px;width:50px;height:165px;z-index:10"></div>
 </div>
 <script>
@@ -68,7 +68,7 @@ tick();setInterval(tick,1000);
 
 const X=[72,322,572,820];
 ['store','gallery','play','folder','phone','messages','internet','camera'].forEach((n,i)=>{
- const e=new Image;e.src=`a/${n}.png`;e.alt=n;e.className='ab icon';
+ const e=new Image;e.src=`${n}.png`;e.alt=n;e.className='ab icon';
  e.style.left=X[i%4]+'px';e.style.top=(i<4?1639:2126)+'px';
  e.onclick=()=>n=='folder'?$('pop').style.display='grid':launch(n,e);$('icons').append(e)});
 
@@ -86,7 +86,7 @@ function launch(n,el){
  if(open)return;open=el;const b=$('body'),a=$('app');b.innerHTML='';
  const shot={phone:'#f0f0f0',play:'#fff',messages:'#ebeef5',gallery:'#f0f0f0'};
  a.style.background=shot[n]||'#f0f0f0';
- if(shot[n])b.innerHTML=`<img src="a/${n}-app.jpg" width="1080">`;
+ if(shot[n])b.innerHTML=`<img src="${n}-app.jpg" width="1080">`;
  else if(n=='camera'){b.innerHTML='<video autoplay playsinline muted></video>';
   navigator.mediaDevices?.getUserMedia({video:true}).then(s=>{if(open!==el)return s.getTracks().forEach(t=>t.stop());stream=s;b.firstChild.srcObject=s}).catch(()=>b.innerHTML='<p class="msg">Allow camera access to use the camera.</p>')||(b.innerHTML='<p class="msg">Camera needs HTTPS.</p>')}
  else b.innerHTML=`<p class="msg">${n=='store'?'Galaxy Store':n[0].toUpperCase()+n.slice(1)}<br><br>Nothing here yet.</p>`;
