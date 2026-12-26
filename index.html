@@ -60,6 +60,10 @@ video{width:100%;height:100%;object-fit:cover;background:#000}
 #vol i{position:absolute;left:0;bottom:0;width:100%;background:#fff}
 #toast{position:absolute;z-index:8;bottom:250px;left:50%;translate:-50%;white-space:nowrap;padding:30px 50px;border-radius:60px;background:#333e;color:#fff;font-size:40px;opacity:0;pointer-events:none}
 .page{position:absolute;left:0;top:0;width:1080px;height:2280px;background:#f0f0f0}
+#pop{left:0!important;top:0!important;width:1080px!important;height:2400px;padding:0!important;border-radius:0!important;background:url(folder.jpg)!important;z-index:1!important}
+#yt button{position:absolute;border:0;background:transparent;color:#fff;height:auto}
+#yt video{position:absolute;left:0;top:0;width:1080px;height:608px;object-fit:contain;background:#000}
+#yc{position:absolute;left:0;top:0;width:1080px;height:608px;background:#0006;transition:opacity .25s}
 </style>
 <div id="stage" style="position:fixed;inset:0;overflow:hidden">
 <div id="phone">
@@ -72,10 +76,9 @@ video{width:100%;height:100%;object-fit:cover;background:#000}
   <img class="ab" src="s21.png" style="left:292px;top:715px;width:505px">
   <img class="ab" src="search.png" id="search" style="left:71px;top:1922px;width:938px">
   <div id="icons"></div>
-  <div id="pop"></div>
- </div>
+  </div>
  
- <div id="drawer" class="full"></div>
+ <div id="drawer" class="full"></div><div id="pop"></div>
  <div id="notif" class="full"></div>
  <div id="vol"><i></i></div><div id="toast"></div><div id="off" class="full"></div>
  <div id="lock" class="full"><div id="date" style="top:345px;font:600 60px Figtree"></div><div id="lt" style="top:420px;font:270px Anton"></div><div style="top:2200px;font-size:48px">Swipe up to unlock</div><div style="top:2268px;font-size:40px">tt: @mi.vfx</div></div>
@@ -102,12 +105,10 @@ const X=[72,322,572,820];
 ['store','gallery','play','folder','phone','messages','internet','camera'].forEach((n,i)=>{
  const e=new Image;e.src=`${n}.png`;e.alt=n;e.className='ab icon';
  e.style.left=X[i%4]+'px';e.style.top=(i<4?1639:2126)+'px';
- e.onclick=()=>n=='folder'?$('pop').style.display='grid':launch(n,e);$('icons').append(e)});
+ e.onclick=()=>n=='folder'?openFolder():launch(n,e);$('icons').append(e)});
 
-['Google','Chrome','Gmail','Photos','YouTube'].forEach((n,i)=>{
- const d=document.createElement('div'),x=[205,575,948][i%3],y=i<3?205:572;
- d.className='ab';d.innerHTML=`<i style="background-size:820px;background-position:${-x*820/1448}px ${-y*820/1448}px"></i>${n}`;
- d.onclick=()=>launch(n,d);$('pop').append(d)});
+function openFolder(){const p=$('pop');p.style.display='block';p.animate([{opacity:0,scale:1.12},{opacity:1,scale:1}],{duration:220,easing:'cubic-bezier(.2,.9,.25,1)'})}
+[['google','g',276,1102,'Google'],['chrome','chrome',539,1102,'Chrome'],['gmail','gmail',802,1102,'Gmail'],['gallery','photos',276,1398,'Photos'],['youtube','yt',539,1398,'YouTube']].forEach(([n,f,x,y,label])=>{const d=document.createElement('button');d.className='ab';d.ariaLabel=label+' in folder';d.dataset.src=`i-${f}.png`;d.style.cssText=`left:${x-94}px;top:${y-94}px;width:188px;height:188px;border:0;border-radius:70px;background:transparent`;d.onclick=()=>launch(n,d);$('pop').append(d)});
 
 // open/close curves traced from the screen recording
 // [ms, horizontal progress, vertical progress, width, height, splash, tilt]
@@ -139,9 +140,10 @@ function launch(n,el){
  const a=document.createElement('div'),b=document.createElement('div'),sp=document.createElement('div');a.className='win';b.className='bd';sp.className='splash';a.append(b);
  const src=el.classList.contains('icon')?el.src:el.dataset.src||'';sp.style.background=src?'#8190ab':'#d5dbe4';if(src)sp.innerHTML=`<img src="${src}" alt="">`;
  const rec={el,win:a,sp,amt:0,at:pos(el)};open=rec;live.set(el,rec);$('screen').insertBefore(a,$('lock'));$('screen').insertBefore(sp,$('lock'));
- a.style.background={play:'#fff',messages:'#ebeef5',google:'#fff',camera:'#000'}[n]||'#f0f0f0';
- $('status').style.filter=n=='camera'?'invert(1)':'';
- if(n=='settings')settings(b);
+ a.style.background={play:'#fff',messages:'#ebeef5',google:'#fff',camera:'#000',youtube:'#000'}[n]||'#f0f0f0';
+ $('status').style.filter=n=='camera'||n=='youtube'?'invert(1)':'';
+ if(n=='youtube')youtube(b);
+ else if(n=='settings')settings(b);
  else if(n=='gallery')gallery(b);
  else if(['phone','play','messages'].includes(n))b.innerHTML=`<img src="${n}-app.jpg" width="1080">`;
  else if(n=='google'){b.innerHTML='<img src="google-app.jpg" style="margin-top:-120px;width:1080px">';spot(b,50,400,980,224,'Search',search)}
@@ -160,7 +162,8 @@ function home(){
  stream?.getTracks().forEach(t=>t.stop());stream=null;
  let keys=CLOSE;const c=rec.cur;
  if(c&&c[3]<1070){const less=CLOSE.filter(k=>k[3]<c[3]),rest=less.length?less:CLOSE.slice(-1);keys=[[0,...c.slice(1)],...rest.map((k,i)=>[50*(i+1),...k.slice(1)])]}
- play(rec,keys,false,()=>{drop(rec);$('pop').style.display='none';rec.el.animate([{scale:1.12},{scale:.95},{scale:1}],220)})}
+ rec.win.querySelectorAll('video').forEach(v=>v.pause());
+ play(rec,keys,false,()=>{drop(rec);rec.el.animate([{scale:1.12},{scale:.95},{scale:1}],220)})}
 
 function unlock(){const l=$('lock');if(l.classList.contains('off'))return;
  const from=l.style.transform||'none';l.style.transform='';l.style.transition='';l.classList.add('off');
@@ -169,7 +172,7 @@ function unlock(){const l=$('lock');if(l.classList.contains('off'))return;
  document.querySelector('#home>img.full').animate([{scale:1.35,filter:'blur(40px)'},{scale:1.05,filter:'blur(0)'}],{duration:520,easing:'cubic-bezier(.2,.8,.2,1)'});
  document.querySelectorAll('#home>svg,#home>img.ab,#icons>img').forEach(e=>{const y=parseFloat(e.style.top)||200,x=parseFloat(e.style.left)||446;
   e.animate([{opacity:0,transform:`translate(${(x+94-540)*.45}px,${180+y*.12}px) scale(.55)`,filter:'blur(18px)'},{opacity:1,transform:'none',filter:'blur(0)'}],{duration:480,delay:(2200-y)*.05,easing:spring,fill:'backwards'})})}
-function lockIt(){const l=$('lock');home();l.style.transform='';l.classList.remove('off')}
+function lockIt(){const l=$('lock');home();$('pop').style.display='none';$('drawer').classList.remove('on');l.style.transform='';l.classList.remove('off')}
 
 const PHOTOS=['photo1.jpg','photo2.jpg','photo3.jpg'];
 function gallery(b){
@@ -198,6 +201,29 @@ function viewer(b,i,from){
  const r=from.getBoundingClientRect(),s=v.getBoundingClientRect(),k=s.width/1080;
  pic.animate([{transform:`translate(${(r.left+r.width/2-s.left)/k-540}px,${(r.top+r.height/2-s.top)/k-1140}px) scale(.25)`,opacity:.3},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.2,.9,.25,1)'})}
 
+function youtube(b){
+ b.innerHTML='<div id="yt"><img src="youtube.jpg" width="1080" style="position:absolute;top:0"><video src="Bosanski_detektor_lazzi.mp4" playsinline preload="metadata"></video><div id="yc"></div></div>';
+ const y=b.firstChild,v=y.querySelector('video'),c=y.querySelector('#yc');v.volume=vol/100;
+ const btn=(x,t,w,h,txt,label,fn,p=y)=>{const d=spot(p,x,t,w,h,label,fn);d.style.color='#fff';d.style.fontSize='110px';d.textContent=txt;return d};
+ let timer;const show=()=>{c.style.opacity=1;c.style.pointerEvents='';clearTimeout(timer);if(!v.paused)timer=setTimeout(()=>{c.style.opacity=0},2500)};
+ const toggle=()=>{v.paused?v.play().catch(()=>{}):v.pause()};
+ const playBtn=btn(465,225,150,150,'▶','Play or pause',toggle,c);
+ btn(200,235,130,130,'⏮','Restart',()=>{v.currentTime=0;show()},c);
+ btn(750,235,130,130,'⏭','Skip 10 seconds',()=>{v.currentTime+=10;show()},c);
+ btn(20,15,110,100,'⌄','Close',home,c);
+ btn(950,480,110,110,'⛶','Full screen',()=>(v.requestFullscreen||v.webkitEnterFullscreen)?.call(v),c);
+ const time=document.createElement('div');time.style.cssText='position:absolute;left:44px;top:495px;font-size:36px;color:#fff';time.textContent='0:00 / 5:22';c.append(time);
+ const bar=document.createElement('input');bar.type='range';bar.min=0;bar.max=1000;bar.value=0;bar.ariaLabel='Seek';bar.style.cssText='position:absolute;left:0;top:585px;width:1080px;height:46px;accent-color:#f03;touch-action:none';y.append(bar);
+ const fmt=t=>`${t/60|0}:${String(t%60|0).padStart(2,'0')}`;
+ const upd=()=>{if(v.duration){bar.value=v.currentTime/v.duration*1000;time.textContent=fmt(v.currentTime)+' / '+fmt(v.duration)}};
+ v.ontimeupdate=v.onloadedmetadata=upd;bar.oninput=()=>{if(v.duration)v.currentTime=bar.value/1000*v.duration;show()};
+ v.onplay=v.onpause=v.onended=()=>{playBtn.textContent=v.paused?'▶':'❚❚';show()};
+ v.onerror=()=>toast('Video not found: upload Bosanski_detektor_lazzi.mp4');
+ c.onclick=e=>{if(e.target==c){c.style.opacity=0;c.style.pointerEvents='none'}};v.onclick=show;
+ const mark=(x,w,label)=>{const d=spot(y,x,840,w,115,label,()=>{const on=d.ariaPressed!='true';d.ariaPressed=on;d.style.background=on?'#ffffff33':'transparent'})};
+ mark(475,120,'Like');mark(595,120,'Dislike');mark(840,120,'Save');
+ spot(y,715,840,120,115,'Share video',()=>navigator.share?.({title:'Bosanski detektor laži',url:location.href}).catch(()=>{}))}
+
 function dialer(b){
  const out=document.createElement('div');out.id='num';b.append(out);
  const hit=(x,y,fn,label)=>{const d=document.createElement('button');d.className='ab';d.ariaLabel=label;
@@ -221,7 +247,7 @@ const drawer=$('drawer');
 [['folder','Google'],['play','Play'],['store','Store']].forEach(([f,n],i)=>app(n,f,[414,663,912][i],392));
 [['phone','phone'],['messages','messages'],['camera','camera'],['gallery','gallery']].forEach(([f,n],i)=>app(n,f,[165,414,663,912][i],681));
 [['Samsung'],['Contacts','Settings','YouTube','Expert RAW'],['Studio','BitChord','Magisk','Clock'],['iOneUi','Root Checker','APKMirror','Activity Launcher'],['Good Lock','Theme Park','PrismLock']].forEach((row,r)=>row.forEach((n,i)=>app(n,'',[165,414,663,912][i],r?681+288.7*r:392)));
-function app(n,f,x,y){const d=spot(drawer,x-88,y-88,176,176,n,()=>{if(n=='Google'){launch('google',d)}else launch(n=='YouTube'?'youtube':n,d)});if(f&&f!='folder')d.dataset.src=f+'.png'}
+function app(n,f,x,y){const d=spot(drawer,x-88,y-88,176,176,n,()=>{if(n=='Google'){openFolder()}else launch(n=='YouTube'?'youtube':n,d)});if(f&&f!='folder')d.dataset.src=f+'.png'}
 
 const nf=$('notif');
 function notes(){nf.innerHTML='<div style="position:absolute;left:80px;top:250px;font:600 76px Figtree"><span id="nt"></span></div>';
@@ -258,7 +284,7 @@ function egg(){const e=document.createElement('div');e.className='full';e.style.
  e.animate([{opacity:0,scale:.6},{opacity:1,scale:1}],300)}
 
 let vol=30,volT;
-function volume(d){if($('off').style.display=='block')return;vol=Math.max(0,Math.min(100,vol+d));const v=$('vol');v.firstChild.style.height=vol+'%';v.style.opacity=1;clearTimeout(volT);volT=setTimeout(()=>v.style.opacity=0,1500);const q=qs.querySelector('[aria-label=Volume] i');if(q)q.style.width=Math.max(12,vol)+'%'}
+function volume(d){if($('off').style.display=='block')return;vol=Math.max(0,Math.min(100,vol+d));const v=$('vol');v.firstChild.style.height=vol+'%';v.style.opacity=1;clearTimeout(volT);volT=setTimeout(()=>v.style.opacity=0,1500);document.querySelectorAll('#yt video').forEach(v=>v.volume=vol/100);const q=qs.querySelector('[aria-label=Volume] i');if(q)q.style.width=Math.max(12,vol)+'%'}
 function power(){const o=$('off');if(o.style.display=='block'){o.style.display='';o.animate([{opacity:1},{opacity:0}],250)}else{lockIt();o.style.display='block';o.animate([{opacity:0},{opacity:1}],180)}}
 $('volup').onclick=()=>volume(10);$('voldown').onclick=()=>volume(-10);$('power').onclick=power;$('off').ondblclick=power;
 ['volup','voldown','power'].forEach(id=>{const e=$(id);e.onpointerdown=()=>e.style.background='#4a8cff66';e.onpointerup=e.onpointerleave=e.onpointercancel=()=>e.style.background=''});
@@ -268,7 +294,7 @@ let y0=null,x0=0;
 const at=e=>{const r=$('screen').getBoundingClientRect();return[(e.clientX-r.left)/scale,(e.clientY-r.top)/scale]};
 $('screen').addEventListener('pointerdown',e=>[x0,y0]=at(e));
 addEventListener('pointerup',e=>{if(y0===null)return;const d=at(e)[1]-y0,locked=!$('lock').classList.contains('off'),shaded=qs.classList.contains('on')||nf.classList.contains('on'),dr=drawer.classList.contains('on');
- if(d<-150){if(locked)unlock();else if(shaded){qs.classList.remove('on');nf.classList.remove('on');$('status').style.visibility=''}else if(y0>2150)home();else if(!open&&!dr){$('pop').style.display='none';drawer.classList.add('on')}}
+ if(d<-150){if(locked)unlock();else if(shaded){qs.classList.remove('on');nf.classList.remove('on');$('status').style.visibility=''}else if(!open&&$('pop').style.display=='block')$('pop').style.display='none';else if(y0>2150)home();else if(!open&&!dr){$('pop').style.display='none';drawer.classList.add('on')}}
  else if(d>150&&!locked&&!shaded){if(y0<250||(!open&&!dr&&y0<1700)){if(x0<540){notes();shade(nf)}else shade(qs)}else if(dr&&!open)drawer.classList.remove('on')}
  y0=null});
 $('pill').onclick=home;
