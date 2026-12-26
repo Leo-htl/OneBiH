@@ -85,6 +85,15 @@ input{-webkit-user-select:text}
 html.safari #pop{-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
 #recbar{position:absolute;z-index:9;left:158px;top:32px;width:250px;height:64px;border:0;border-radius:40px;background:#d93025;color:#fff;font:600 36px Figtree,sans-serif;display:none;cursor:pointer}
 .recording #chip{top:110px}
+.tt{position:absolute;left:0;top:-120px;width:1080px;height:2400px;background:#000;color:#fff;font:40px Figtree,sans-serif}
+.tt div,.tt span{position:absolute;white-space:nowrap}
+.tt button{position:absolute;border:0;background:transparent;color:#fff;font:600 40px Figtree,sans-serif;height:auto;padding:0}
+.tt video{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain}
+.feed{left:0;top:120px;width:1080px;height:2090px;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none}
+.tt .feed,.tt .feed>div{white-space:normal}
+.feed *{touch-action:pan-y}
+.feed>div{position:relative!important;height:2090px;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;text-shadow:0 2px 6px #000a}
+.tt input{touch-action:manipulation}
 </style>
 <div id="stage" style="position:fixed;inset:0;overflow:hidden">
 <div id="phone">
@@ -181,14 +190,15 @@ const search=()=>{const q=prompt('Search Google');if(q)window.open('https://www.
 
 function launch(n,el){
  if(open)return;n=n.toLowerCase();
- const again=live.get(el);if(again){if(!['camera','youtube'].includes(n)){open=again;again.name=n;play(again,1);nowBar();return}drop(again)}
+ const again=live.get(el);if(again){if(!['camera','youtube','tiktok'].includes(n)){open=again;again.name=n;play(again,1);nowBar();return}drop(again)}
  if(!live.size)makeSnap();
  const a=document.createElement('div'),b=document.createElement('div'),sp=document.createElement('div');a.className='win';b.className='bd';sp.className='splash';a.append(b);
  const src=el.classList.contains('icon')?el.src:el.dataset.src||'';sp.style.background=src?'#8190ab':'#d5dbe4';if(src)sp.innerHTML=`<img src="${src}" alt="">`;
  a.append(sp);const rec={el,win:a,sp,icon:sp.firstElementChild,at:pos(el),s:[[0,0],[0,0],[0,0],[0,0]]};open=rec;live.set(el,rec);$('screen').insertBefore(a,$('lock'));
- a.style.background={play:'#fff',messages:'#ebeef5',google:'#fff',camera:'#000',youtube:'#000',internet:'#f6f6f8',chrome:'#f6f6f8',store:'#fcfbfe',music:'#f0f0f0'}[n]||'#f0f0f0';
- $('status').style.filter=n=='camera'||n=='youtube'?'invert(1)':'';
- if(n=='internet'||n=='chrome')browser(b);
+ a.style.background={play:'#fff',messages:'#ebeef5',google:'#fff',camera:'#000',youtube:'#000',tiktok:'#000',internet:'#f6f6f8',chrome:'#f6f6f8',store:'#fcfbfe',music:'#f0f0f0'}[n]||'#f0f0f0';
+ $('status').style.filter=n=='camera'||n=='youtube'||n=='tiktok'?'invert(1)':'';
+ if(n=='tiktok')tiktok(b);
+ else if(n=='internet'||n=='chrome')browser(b);
  else if(n=='music')music(b);
  else if(n=='store')b.innerHTML='<img src="store-app.jpg" width="1080">';
  else if(n=='youtube')youtube(b);
@@ -317,6 +327,46 @@ function player(b){const p=document.createElement('div');p.className='ms';p.styl
  c.onpointerdown=e=>e.stopPropagation();
  $('screen').addEventListener('pointerdown',e=>{if(c.style.display=='block'&&!c.contains(e.target)&&e.target!=$('chip')){c.style.display='none';nowBar()}});
  showTrack();spot($('qs'),51,1545,978,200,'Music player',()=>{home();showCard()})}
+
+function tiktok(b){
+ const root=document.createElement('div');root.className='tt';b.append(root);
+ const el=(p,css,text='')=>{const d=document.createElement('div');d.style.cssText=css;d.textContent=text;p.append(d);return d};
+ const btn=(p,css,text,label,fn)=>{const d=document.createElement('button');d.style.cssText=css;d.textContent=text;d.ariaLabel=label;d.onclick=fn;p.append(d);return d};
+ const view=el(root,'left:0;top:0;width:1080px;height:2400px'),navimg=new Image;navimg.style.cssText='position:absolute;left:0;top:2210px;width:1080px';root.append(navimg);
+ const stop=()=>view.querySelectorAll('video').forEach(v=>v.pause());
+ [['For You',0,216,()=>feed()],['Friends',216,216,()=>toast('No friends tab in the sandbox')],['Create',432,216,()=>toast('Posting is off in the sandbox')],['Inbox',648,216,()=>inbox()],['Profile',864,216,()=>profile()]].forEach(([n,x,w,fn])=>btn(root,`left:${x}px;top:2210px;width:${w}px;height:140px`,'','TikTok '+n,fn));
+ const clear=(nav)=>{stop();view.innerHTML='';navimg.src=nav};
+ function feed(){clear('tt-nav-h.jpg');const f=el(view,'');f.className='feed';
+  [['Ronald','#fürdich #fy',212],['fyp','Phone moments #fy',1840],['fyp','Why did Apple? #tech',5320],['fyp','Me on a random day in 2013',9710],['fyp','Football edit #fy',734],['fyp','Your friends during your presentation',2604]].forEach(([who,text,likes],i)=>{
+   const c=el(f,'');const v=document.createElement('video');v.src=`tt${i+1}.mp4`;v.loop=true;v.playsInline=true;v.preload=i<2?'metadata':'none';c.append(v);
+   const icon=el(c,'left:470px;top:950px;font-size:150px;opacity:.6;pointer-events:none');
+   v.onclick=()=>{if(v.muted){v.muted=false;v.play();icon.textContent=''}else if(v.paused)v.play();else v.pause()};
+   v.addEventListener('play',()=>{audio.pause();icon.textContent=''});v.onpause=()=>icon.textContent='▶';
+   el(c,'left:36px;top:1885px;font:700 48px Figtree',who);el(c,'left:36px;top:1960px',text);
+   const bar=el(c,'left:36px;top:2066px;width:0;height:8px;background:#fff');v.ontimeupdate=()=>bar.style.width=1008*v.currentTime/(v.duration||1)+'px';
+   const act=(y,ic,count,label,color)=>{let on=false;const d=btn(c,`left:930px;top:${y}px;width:120px;font-size:90px;line-height:100px`,ic,label,()=>{if(!color)return label=='Share'?navigator.share?.({url:location.href}).catch(()=>{}):toast('Comments are off in the sandbox');on=!on;d.style.color=on?color:'#fff';num.textContent=count+on});const num=el(c,`left:930px;top:${y+102}px;width:120px;text-align:center;font-size:34px`,count)};
+   act(1210,'♥',likes,'Like','#fe2c55');act(1390,'💬',4+i*7,'Comments');act(1570,'🔖',19+i*3,'Save','#ffc600');act(1750,'➦',80+i*11,'Share')});
+  [['LIVE',40],['Following',370],['Shop',600],['For You',770]].forEach(([t,x])=>el(view,`left:${x}px;top:175px;font:700 44px Figtree;text-shadow:0 2px 6px #000;opacity:${t=='For You'?1:.7};pointer-events:none`,t));
+  el(view,'left:790px;top:250px;width:100px;height:8px;background:#fff;pointer-events:none');
+  let at=-1;const playAt=()=>{const i=Math.round(f.scrollTop/2090);if(i==at)return;at=i;f.querySelectorAll('video').forEach((v,k)=>{if(k==i){v.volume=vol/100;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})}else v.pause();if(k==i+1)v.preload='auto'})};
+  f.onscroll=playAt;setTimeout(playAt,350);
+  let y=null;f.onpointerdown=e=>{if(e.pointerType=='mouse')y=e.clientY};f.onpointerup=e=>{if(y!==null&&Math.abs(e.clientY-y)>40)f.scrollBy({top:e.clientY<y?2090:-2090,behavior:'smooth'});y=null}}
+ function profile(){clear('tt-nav-p.jpg');const i=new Image;i.src='tt-profile.jpg';i.width=1080;view.append(i);
+  btn(view,'left:0;top:1830px;width:1080px;height:380px','','Watch videos',()=>feed())}
+ const CHATS=[['Activity','New followers and mentions','#fe2c55','',12],['Pixel Pal','Just watched','#e8912d',120],['Nova','Sent 22 min ago','#3b6fd8',246],['Tech Talks','New phone leak · 9 min','#555',0,3],['Windows Fans','shared a video · 17 min','#1c8c9c',12,1],['Green Wizard','Active now','#2f9e55',11],['Retro Club','S9 still going strong · 1 h','#8a55c9',5]];
+ function inbox(){clear('tt-nav-p.jpg');el(view,'left:0;width:1080px;top:150px;text-align:center;font:700 52px Figtree','Inbox');
+  const me=new Image;me.src='tt-me.jpg';me.style.cssText='position:absolute;left:55px;top:270px;width:190px;height:190px;border-radius:50%';view.append(me);el(view,'left:75px;top:480px;font-size:34px','Your Story');
+  ['#8a1f1f','#356','#c9a227'].forEach((c,i)=>{el(view,`left:${325+i*260}px;top:270px;width:190px;height:190px;border-radius:50%;background:${c};border:9px solid #fe2c55`);el(view,`left:${355+i*260}px;top:480px;font-size:34px`,['News','Gaming','Memes'][i])});
+  CHATS.forEach(([name,last,color,fire,un],i)=>{const y=600+i*220;const r=btn(view,`left:0;top:${y}px;width:1080px;height:215px`,'','Chat '+name,()=>chat(name,last));
+   el(r,`left:48px;top:20px;width:170px;height:170px;border-radius:50%;background:${color};text-align:center;font:700 70px/170px Figtree`,name[0]);
+   el(r,'left:255px;top:45px;font:600 46px Figtree',name+(fire?'  🔥'+fire:''));el(r,'left:255px;top:115px;color:#999',last);
+   if(un)el(r,'left:960px;top:75px;width:66px;border-radius:40px;background:#fe2c55;text-align:center;font:600 34px/66px Figtree',un)})}
+ function chat(name,last){clear('tt-nav-p.jpg');navimg.removeAttribute('src');btn(view,'left:30px;top:145px;width:100px;font-size:80px','‹','Back to inbox',inbox);el(view,'left:160px;top:165px;font:700 50px Figtree',name);
+  const log=el(view,'left:0;top:300px;width:1080px;height:1850px;overflow:hidden');let n=0;
+  const say=(t,mine)=>{el(log,`${mine?'right:40px;background:#1c9bd9':'left:40px;background:#262626'};top:${40+n++*130}px;max-width:760px;overflow:hidden;text-overflow:ellipsis;padding:26px 40px;border-radius:50px`,t);log.scrollTop=1e6};say(last.split(' · ')[0]);
+  const inp=document.createElement('input');inp.placeholder='Message...';inp.ariaLabel='Message';inp.enterKeyHint='send';inp.style.cssText='position:absolute;left:40px;top:2180px;width:1000px;height:130px;border:0;border-radius:70px;background:#262626;color:#fff;padding:0 50px;font:42px Figtree';view.append(inp);
+  inp.onkeydown=e=>{if(e.key!='Enter'||!inp.value.trim())return;say(inp.value.trim(),true);inp.value='';setTimeout(()=>say(['😂','fr','No way','Nice!'][n%4]),900)}}
+ feed()}
 
 function browser(b){const w=document.createElement('div');w.style.cssText='position:absolute;left:0;top:-120px;width:1080px;height:2400px';
  w.innerHTML='<img src="browser.jpg" width="1080"><iframe style="position:absolute;left:0;top:258px;width:1080px;height:1954px;border:0;background:#fff;display:none"></iframe><input aria-label="Address" style="position:absolute;left:215px;top:135px;width:640px;height:108px;border:0;background:#fdfdfe;text-align:center;font:600 46px Figtree,sans-serif;color:#000;user-select:text" value="google.com" enterkeyhint="go">';b.append(w);
