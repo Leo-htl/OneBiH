@@ -272,11 +272,19 @@ function youtube(b){
 
 const audio=new Audio('Over_the_Horizon.mp3');audio.preload='none';audio.volume=.3;
 let started=false;
+const TRACKS=[{name:'Over the Horizon',by:'Samsung',src:'Over_the_Horizon.mp3',art:'cover.jpg',len:218.9},{name:'I want a Burger hehe (remix)',by:'Remix',src:'burger.mp3',art:'burger.jpg',len:123.9}];
+let cur=0;
+const mmss0=t=>`${t/60|0}:${String(t%60|0).padStart(2,'0')}`;
+function showTrack(){const t=TRACKS[cur];document.querySelectorAll('.mtitle').forEach(e=>e.textContent=t.name);document.querySelectorAll('.mby').forEach(e=>e.textContent=t.by);
+ document.querySelectorAll('.mart').forEach(e=>e.src=t.art);document.querySelectorAll('.mdur').forEach(e=>e.textContent=mmss0(t.len));
+ $('chip').textContent='♪ '+t.name;$('card').style.backgroundImage=`linear-gradient(#0b2a1ed9,#0e1a15f2),url(${t.art})`}
+function setTrack(i){i=(i+TRACKS.length)%TRACKS.length;if(i!=cur){cur=i;audio.src=TRACKS[i].src;showTrack()}audio.play().catch(()=>toast('Upload '+TRACKS[cur].src));sync()}
+const next=()=>setTrack(cur+1),prev=()=>audio.currentTime>3?restart():setTrack(cur-1);
 const mmss=t=>`${t/60|0}:${String(t%60|0).padStart(2,'0')}`;
-const toggleMusic=()=>{if(audio.paused)audio.play().catch(()=>toast('Upload Over_the_Horizon.mp3'));else audio.pause()};
+const toggleMusic=()=>{if(audio.paused)audio.play().catch(()=>toast('Upload '+TRACKS[cur].src));else audio.pause()};
 const restart=()=>{audio.currentTime=0;audio.play().catch(()=>{})};
 function nowBar(){const inApp=open&&open.name=='music';$('chip').style.display=started&&!audio.paused&&!inApp||started&&!inApp&&$('card').style.display=='block'?'block':'none';if(inApp)$('card').style.display='none'}
-function sync(){const d=audio.duration||218.9,p=audio.currentTime/d*1000;document.querySelectorAll('.mbar').forEach(e=>e.value=p);
+function sync(){const d=audio.duration||TRACKS[cur].len,p=audio.currentTime/d*1000;document.querySelectorAll('.mbar').forEach(e=>e.value=p);
  document.querySelectorAll('.mnow').forEach(e=>e.textContent=mmss(audio.currentTime));document.querySelectorAll('.mplay').forEach(e=>e.textContent=audio.paused?'▶':'❚❚')}
 function ctl(p,x,y,w,txt,label,fn,size=80){const d=spot(p,x,y,w,110,label,fn);d.textContent=txt;d.style.cssText+=`;color:#fff;font-size:${size}px`;return d}
 function seek(p,x,y,w){const r=document.createElement('input');r.type='range';r.className='mbar';r.max=1000;r.value=0;r.ariaLabel='Seek song';r.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:${w}px;height:60px;touch-action:none`;
@@ -285,8 +293,11 @@ audio.onplay=()=>{started=true;document.querySelectorAll('video').forEach(v=>{if
 audio.onpause=audio.onended=()=>{sync();nowBar()};audio.ontimeupdate=sync;
 function music(b){const l=document.createElement('div');l.style.cssText='position:absolute;left:0;top:-120px;width:1080px;height:2400px;background:url(music-list.jpg)';b.append(l);
  const openPlayer=()=>player(b);
- spot(l,40,685,860,180,'Over the Horizon',()=>{audio.play().catch(()=>{});openPlayer()});spot(l,933,532,102,102,'Play all',()=>{restart();openPlayer()});
- spot(l,0,2175,540,180,'Open player',openPlayer);ctl(l,547,2210,110,'','Previous',restart);const m=ctl(l,675,2210,110,'▶','Play or pause music',toggleMusic,54);m.className+=' mplay';ctl(l,800,2210,110,'','Next',restart);sync()}
+ spot(l,40,685,860,180,'Over the Horizon',()=>{setTrack(0);openPlayer()});
+ const row2=spot(l,40,865,920,180,TRACKS[1].name,()=>{setTrack(1);openPlayer()});
+ row2.innerHTML='<img src="burger.jpg" alt="" style="position:absolute;left:14px;top:18px;width:144px;height:144px;border-radius:36px"><span style="position:absolute;left:206px;top:32px;font:50px Figtree,sans-serif;color:#4a5a75;white-space:nowrap">I want a Burger hehe (remix)</span><span style="position:absolute;left:206px;top:100px;font:40px Figtree,sans-serif;color:#6b7690">Remix</span>';
+ l.insertAdjacentHTML('beforeend','<img class="mart" alt="" style="position:absolute;left:33px;top:2208px;width:114px;height:114px;border-radius:57px;pointer-events:none"><div class="mtitle" style="position:absolute;left:162px;top:2218px;width:362px;overflow:hidden;white-space:nowrap;font:600 44px Figtree,sans-serif;color:#fff;pointer-events:none"></div><div class="mby" style="position:absolute;left:162px;top:2276px;font:34px Figtree,sans-serif;color:#fff;pointer-events:none"></div>');showTrack();spot(l,933,532,102,102,'Play all',()=>{setTrack(0);restart();openPlayer()});
+ spot(l,0,2175,540,180,'Open player',openPlayer);ctl(l,547,2210,110,'','Previous',prev);const m=ctl(l,675,2210,110,'▶','Play or pause music',toggleMusic,54);m.className+=' mplay';ctl(l,800,2210,110,'','Next',next);sync()}
 function player(b){const p=document.createElement('div');p.className='ms';p.style.cssText='position:absolute;left:0;top:-120px;width:1080px;height:2400px;background:url(player.jpg)';b.append(p);
  p.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:280,easing:'cubic-bezier(.2,.9,.25,1)'});
  spot(p,55,185,110,100,'Back to list',()=>p.animate([{transform:'none'},{transform:'translateY(100%)'}],220).onfinish=()=>p.remove());
@@ -295,16 +306,17 @@ function player(b){const p=document.createElement('div');p.className='ms';p.styl
  const loop=spot(p,890,2065,120,110,'Repeat',()=>{audio.loop=!audio.loop;loop.style.background=audio.loop?'#ffffff55':'transparent'});
  seek(p,70,1892,940);
  const t=document.createElement('div');t.className='mnow';t.style.cssText='position:absolute;left:86px;top:1946px;font:34px Figtree,sans-serif;color:#fff';p.append(t);
- p.insertAdjacentHTML('beforeend','<div style="position:absolute;right:88px;top:1946px;font:34px Figtree,sans-serif;color:#fff">3:38</div>');
- const m=ctl(p,485,2065,110,'❚❚','Play or pause song',toggleMusic);m.className+=' mplay';spot(p,275,2065,120,110,'Previous song',restart);spot(p,685,2065,120,110,'Next song',restart);sync()}
-{const c=$('card');c.insertAdjacentHTML('beforeend','<div style="position:absolute;left:80px;top:45px;font:600 30px Figtree,sans-serif">This phone</div><div class="mnow" style="position:absolute;left:80px;top:260px;font:32px Figtree,sans-serif">0:00</div><div style="position:absolute;right:80px;top:260px;font:32px Figtree,sans-serif">3:38</div>');
- const t=spot(c,200,85,606,80,'Open Music',()=>{c.style.display='none';if(open)home();const d=document.createElement('button');d.dataset.src='';launch('music',$('chip'));nowBar()});t.textContent='♪ Over the Horizon • Samsung';t.style.cssText+=';color:#fff;font:600 36px Figtree,sans-serif;height:80px';
- seek(c,70,190,866);ctl(c,270,320,110,'⏮','Card previous',restart,60);const m=ctl(c,448,320,110,'❚❚','Card play or pause',toggleMusic,60);m.className+=' mplay';ctl(c,626,320,110,'⏭','Card next',restart,60);
+ p.insertAdjacentHTML('beforeend','<div style="position:absolute;right:88px;top:1946px;font:34px Figtree,sans-serif;color:#fff" class="mdur"></div>');
+ p.insertAdjacentHTML('beforeend','<img class="mart" alt="Cover" style="position:absolute;left:96px;top:331px;width:888px;height:888px;border-radius:78px;object-fit:cover"><div class="mtitle" style="position:absolute;left:60px;width:960px;top:1280px;text-align:center;white-space:nowrap;overflow:hidden;font:56px Figtree,sans-serif;color:#222"></div><div class="mby" style="position:absolute;width:100%;top:1376px;text-align:center;font:40px Figtree,sans-serif;color:#222"></div>');showTrack();
+ const m=ctl(p,485,2065,110,'❚❚','Play or pause song',toggleMusic);m.className+=' mplay';spot(p,275,2065,120,110,'Previous song',prev);spot(p,685,2065,120,110,'Next song',next);sync()}
+{const c=$('card');c.insertAdjacentHTML('beforeend','<div style="position:absolute;left:80px;top:45px;font:600 30px Figtree,sans-serif">This phone</div><div class="mnow" style="position:absolute;left:80px;top:260px;font:32px Figtree,sans-serif">0:00</div><div style="position:absolute;right:80px;top:260px;font:32px Figtree,sans-serif" class="mdur">3:38</div>');
+ const t=spot(c,200,85,606,80,'Open Music',()=>{c.style.display='none';if(open)home();const d=document.createElement('button');d.dataset.src='';launch('music',$('chip'));nowBar()});t.innerHTML='♪ <span class="mtitle"></span> • <span class="mby"></span>';t.style.whiteSpace='nowrap';t.style.overflow='hidden';t.style.cssText+=';color:#fff;font:600 36px Figtree,sans-serif;height:80px';
+ seek(c,70,190,866);ctl(c,270,320,110,'⏮','Card previous',prev,60);const m=ctl(c,448,320,110,'❚❚','Card play or pause',toggleMusic,60);m.className+=' mplay';ctl(c,626,320,110,'⏭','Card next',next,60);
  const showCard=()=>{c.style.display='block';c.animate([{opacity:0,transform:'scale(.3,.15)',transformOrigin:'25% 0'},{opacity:1,transform:'none',transformOrigin:'25% 0'}],{duration:420,easing:'cubic-bezier(.2,1.25,.32,1)'});sync();nowBar()};
  $('chip').onclick=()=>c.style.display=='block'?(c.style.display='none',nowBar()):showCard();
  c.onpointerdown=e=>e.stopPropagation();
  $('screen').addEventListener('pointerdown',e=>{if(c.style.display=='block'&&!c.contains(e.target)&&e.target!=$('chip')){c.style.display='none';nowBar()}});
- spot($('qs'),51,1545,978,200,'Music player',()=>{home();showCard()})}
+ showTrack();spot($('qs'),51,1545,978,200,'Music player',()=>{home();showCard()})}
 
 function browser(b){const w=document.createElement('div');w.style.cssText='position:absolute;left:0;top:-120px;width:1080px;height:2400px';
  w.innerHTML='<img src="browser.jpg" width="1080"><iframe style="position:absolute;left:0;top:258px;width:1080px;height:1954px;border:0;background:#fff;display:none"></iframe><input aria-label="Address" style="position:absolute;left:215px;top:135px;width:640px;height:108px;border:0;background:#fdfdfe;text-align:center;font:600 46px Figtree,sans-serif;color:#000;user-select:text" value="google.com" enterkeyhint="go">';b.append(w);
