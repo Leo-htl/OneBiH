@@ -94,6 +94,11 @@ html.safari #pop{-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
 .feed *{touch-action:pan-y}
 .feed>div{position:relative!important;height:2090px;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;text-shadow:0 2px 6px #000a}
 .tt input{touch-action:manipulation}
+#fsbtn{position:fixed;z-index:20;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:#fff;color:#33415c;box-shadow:0 2px 8px #0003;cursor:pointer;display:grid;place-items:center}
+body.fs{background:#000}
+body.fs #frame,body.fs #power,body.fs #volup,body.fs #voldown{display:none}
+body.fs #screen{border-radius:0}
+body.fs #fsbtn{background:#0007;color:#fff;width:36px;height:36px}
 </style>
 <div id="stage" style="position:fixed;inset:0;overflow:hidden">
 <div id="phone">
@@ -123,10 +128,23 @@ html.safari #pop{-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
 <div class="ab" id="volup" role="button" aria-label="Volume up" style="left:1180px;top:510px;width:140px;height:155px;z-index:10;border-radius:40px;touch-action:none"></div><div class="ab" id="voldown" role="button" aria-label="Volume down" style="left:1180px;top:665px;width:140px;height:155px;z-index:10;border-radius:40px;touch-action:none"></div><div class="ab" id="power" role="button" aria-label="Power" style="left:1180px;top:985px;width:140px;height:200px;z-index:10;border-radius:40px;touch-action:none"></div>
 </div>
 </div>
+<button id="fsbtn" aria-label="Full screen"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d=""/></svg></button>
 <script>
 const $=id=>document.getElementById(id);
 let scale=1,open=null,stream=null;
-function fit(){if(document.activeElement?.tagName=='INPUT'&&document.activeElement.type!='range')return;const b=$('stage');scale=Math.min(b.clientWidth*.62/1090,b.clientHeight*.74/2300);$('phone').style.transform=`scale(${scale})`}
+function fit(){if(document.activeElement?.tagName=='INPUT'&&document.activeElement.type!='range')return;const b=$('stage'),W=b.clientWidth,H=b.clientHeight,full=document.body.classList.contains('fs'),f=$('fsbtn');
+ scale=full?Math.min(W/1080,H/2400):Math.min(W*.62/1090,H*.74/2300);
+ $('phone').style.transform=`translateY(${full?-105*scale:0}px) scale(${scale})`;
+ // above the phone's top right corner; in full screen, on the right edge
+ f.style.left=(full?W-42:Math.min(W-56,W/2+540*scale-48))+'px';f.style.top=(full?H*.3:Math.max(8,H/2-1150*scale-64))+'px';
+ f.querySelector('path').setAttribute('d',full?'M8 2v6H2M14 2v6h6M8 20v-6H2M14 20v-6h6':'M2 8V2h6M14 2h6v6M20 14v6h-6M8 20H2v-6');f.ariaLabel=full?'Exit full screen':'Full screen'}
+function setFull(on){document.body.classList.toggle('fs',on);const d=document,e=d.documentElement;
+ // iPhones have no page full screen, so the display just fills the browser window there
+ try{if(on)(e.requestFullscreen||e.webkitRequestFullscreen)?.call(e)?.catch?.(()=>{});else if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d)}catch(x){}
+ fit()}
+$('fsbtn').onclick=()=>setFull(!document.body.classList.contains('fs'));
+['fullscreenchange','webkitfullscreenchange'].forEach(n=>document.addEventListener(n,()=>{if(!document.fullscreenElement&&!document.webkitFullscreenElement&&document.body.classList.contains('fs'))setFull(false)}));
+addEventListener('keydown',e=>{if(e.key=='Escape'&&document.body.classList.contains('fs'))setFull(false)});
 new ResizeObserver(fit).observe($('stage'));fit();
 function tick(){const d=new Date,h=String(d.getHours()).padStart(2,'0'),m=String(d.getMinutes()).padStart(2,'0');
 $('hh').textContent=h;$('mm').textContent=m;$('st').textContent=$('lt').textContent=h+':'+m;
