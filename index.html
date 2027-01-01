@@ -110,6 +110,13 @@ body.fs #fsbtn{background:#0007;color:#fff;width:36px;height:36px}
 #lock.cos div{display:none}
 #boot{position:absolute;inset:0;z-index:12;background:#000;display:none}
 #boot video{width:100%;height:100%;object-fit:cover}
+.tl{position:absolute;white-space:nowrap;pointer-events:none;font-family:Figtree,sans-serif;color:#111}
+.lp{position:absolute;inset:0;background:#f0f0f0;color:#111;overflow-y:auto;touch-action:pan-y;padding:0 30px 100px;font:50px Figtree,sans-serif}
+.lp *{touch-action:pan-y}
+.lp h2{font-size:58px;color:#3a4558;margin:30px 0 50px;display:flex;align-items:center;gap:40px}
+.lp button{display:block;width:100%;min-height:155px;padding:25px 55px;text-align:left;font:50px Figtree,sans-serif;background:#fcfcfc;color:#111;border-bottom:2px solid #e4e4e4}
+.lp h2 button{width:110px;min-height:0;padding:0;background:none;border:0;font-size:80px}
+.lp .card{border-radius:80px;overflow:hidden;margin-bottom:60px}
 </style>
 <div id="stage" style="position:fixed;inset:0;overflow:hidden">
 <div id="phone">
@@ -143,6 +150,7 @@ body.fs #fsbtn{background:#0007;color:#fff;width:36px;height:36px}
 <button id="fsbtn" aria-label="Full screen"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d=""/></svg></button>
 <script>
 const $=id=>document.getElementById(id);
+let LANG='en';const LOC=()=>({en:'en-GB',bs:'bs-Latn-BA',bc:'bs-Cyrl-BA',de:'de-DE',ru:'ru-RU',uk:'uk-UA',zh:'zh-CN'}[LANG]);
 let scale=1,open=null,stream=null;
 function fit(){if(document.activeElement?.tagName=='INPUT'&&document.activeElement.type!='range')return;const b=$('stage'),W=b.clientWidth,H=b.clientHeight,full=document.body.classList.contains('fs'),f=$('fsbtn');
  scale=full?Math.min(W/1080,H/2400):Math.min(W*.62/1090,H*.74/2300);
@@ -160,7 +168,7 @@ addEventListener('keydown',e=>{if(e.key=='Escape'&&document.body.classList.conta
 new ResizeObserver(fit).observe($('stage'));fit();
 function tick(){const d=new Date,h=String(d.getHours()).padStart(2,'0'),m=String(d.getMinutes()).padStart(2,'0');
 $('hh').textContent=h;$('mm').textContent=m;$('st').textContent=$('lt').textContent=h+':'+m;
-$('date').textContent=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'long'})}
+$('date').textContent=d.toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'long'})}
 tick();setInterval(tick,1000);
 
 const X=[72,322,572,820];
@@ -381,7 +389,7 @@ function switchOS(on){[...live.values()].forEach(drop);open=null;cosOn=on;$('scr
  $('drawer').classList.remove('on');$('pop').style.display='none';$('status').style.filter='';
  ['home','cos'].forEach(i=>$(i).style.transform=$(i).style.filter=$(i).style.visibility=$(i).style.opacity='');if(snap)snap.style.opacity=0}
 {const c=$('cos'),clockEl=document.createElement('div');clockEl.style.cssText='position:absolute;top:495px;width:100%;text-align:center;color:#f1c4d8;pointer-events:none;font:600 58px Figtree,sans-serif';c.append(clockEl);
- const upd=()=>clockEl.innerHTML=new Date().toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+`<div style="font:250px/300px Figtree,sans-serif">${$('st').textContent}</div>`;upd();setInterval(upd,1000);
+ const upd=()=>clockEl.innerHTML=new Date().toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short'})+`<div style="font:250px/300px Figtree,sans-serif">${$('st').textContent}</div>`;upd();setInterval(upd,1000);
  const icon=(p,label,id,x,y,src)=>{const d=spot(p,x-84,y-84,168,168,'ColorOS '+label,()=>launch(id,d));d.style.borderRadius='46px';if(src)d.dataset.src=src;return d};
  [['Photos','gallery',183,1485],['Clock','clock',420,1485],['Settings','cossettings',657,1485],['Mail','mail',894,1485],['Maps','maps',183,1725],['Play Store','play',420,1725],['Phone','phone',183,2190],['Messages','messages',420,2190],['Camera','camera',657,2190],['Browser','internet',894,2190]].forEach(a=>icon(c,...a));
  const os=icon(c,'OneOS','oneos',894,1958,'oneos.png');os.style.background='url(oneos.png) center/cover'}
@@ -466,7 +474,7 @@ const sq=(x,y,w,h,label,fn)=>spot(qs,x,y,w,h,label,fn);
  const move=e=>{const r=d.getBoundingClientRect();set((e.clientX-r.left)/r.width*100)};
  d.onpointerdown=e=>{e.stopPropagation();d.setPointerCapture(e.pointerId);move(e);d.onpointermove=move};d.onpointerup=d.onpointercancel=()=>d.onpointermove=null;qs.append(d)});
 const qt=document.createElement('div');qt.style.cssText='position:absolute;left:60px;top:250px;width:590px;height:95px;font:600 72px/95px Figtree;color:#fff;background:#afb1be;padding-left:18px;white-space:nowrap';qs.append(qt);
-const qtime=()=>qt.innerHTML=$('st').textContent+` <small style="font:46px Figtree">${new Date().toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}</small>`;qtime();setInterval(qtime,1000);
+const qtime=()=>qt.innerHTML=$('st').textContent+` <small style="font:46px Figtree">${new Date().toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short'})}</small>`;qtime();setInterval(qtime,1000);
 sq(810,250,90,90,'Power off',power);
 
 const drawer=$('drawer');drawer.innerHTML='<div id="dpages"><div></div><div></div></div>';
@@ -490,9 +498,87 @@ function notes(){nf.innerHTML='<div style="position:absolute;left:80px;top:250px
   c.onpointerup=c.onpointercancel=()=>{x=null;c.style.transition='';if(Math.abs(d)>250){c.style.transform=`translateX(${Math.sign(d)*1200}px)`;c.style.opacity=0}else c.style.transform=''}});
  const clear=spot(nf,814,2223,223,108,'Clear all',()=>{nf.querySelectorAll('img').forEach((c,k)=>setTimeout(()=>{c.style.transform='translateX(1200px)';c.style.opacity=0},k*45));setTimeout(home,600)});
  clear.textContent='Obriši';clear.style.cssText+=';background:#0006;color:#fff;font:44px Figtree';clock()}
-const clock=()=>{const e=$('nt');if(e)e.innerHTML=$('st').textContent+` <small style="font:46px Figtree">${new Date().toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}</small>`};
+const clock=()=>{const e=$('nt');if(e)e.innerHTML=$('st').textContent+` <small style="font:46px Figtree">${new Date().toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short'})}</small>`};
 setInterval(clock,1000);notes();
 function shade(el){el.classList.add('on');$('status').style.visibility=el==qs?'hidden':''}
+
+// ---- languages: en|bs|de|ru|uk|zh (Bosnian Cyrillic is transliterated from Latin) ----
+const NAMES={bs:'Bosanski (latinica)',bc:'Босански (ћирилица)',de:'Deutsch (Deutschland)',en:'English (United States)',ru:'Русский',uk:'Українська',zh:'简体中文'};
+const DICT={};`Settings|Postavke|Einstellungen|Настройки|Налаштування|设置
+Search|Pretraži|Suchen|Поиск|Пошук|搜索
+Device care|Garancija i održavanje|Gerätewartung|Обслуживание устройства|Догляд за пристроєм|设备维护
+Connections|Veze|Verbindungen|Подключения|Підключення|连接
+Connected devices|Povezani uređaji|Verbundene Geräte|Подключенные устройства|Підключені пристрої|已连接的设备
+Galaxy AI|Galaxy AI|Galaxy AI|Galaxy AI|Galaxy AI|Galaxy AI
+Modes and routines|Režimi i rutine|Modi und Routinen|Режимы и сценарии|Режими та сценарії|模式和日常程序
+Sounds and vibration|Zvukovi i vibracija|Töne und Vibration|Звуки и вибрация|Звуки та вібрація|声音和振动
+Notifications|Obavještenja|Benachrichtigungen|Уведомления|Сповіщення|通知
+Display|Ekran|Anzeige|Дисплей|Екран|显示
+Battery|Baterija|Akku|Аккумулятор|Акумулятор|电池
+Wallpaper and style|Tapeta i stil|Hintergrund und Stil|Обои и стиль|Шпалери та стиль|壁纸和样式
+Themes|Teme|Themes|Темы|Теми|主题
+Home screen|Početni ekran|Startbildschirm|Главный экран|Головний екран|主屏幕
+Lock screen and AOD|Zaključani ekran i AOD|Sperrbildschirm und AOD|Экран блокировки и AOD|Екран блокування та AOD|锁定屏幕和息屏显示
+Security and privacy|Sigurnost i privatnost|Sicherheit und Datenschutz|Безопасность и конфиденциальность|Безпека та приватність|安全和隐私
+Location|Lokacija|Standort|Местоположение|Місцезнаходження|位置信息
+Safety and emergency|Sigurnost i hitni slučajevi|Notfälle|Экстренные ситуации|Безпека та екстрені випадки|安全和紧急情况
+Accounts and backup|Računi i sigurnosne kopije|Konten und Sicherung|Учетные записи и архивация|Облікові записи та копії|账户和备份
+Google services|Google usluge|Google-Dienste|Сервисы Google|Сервіси Google|Google 服务
+Advanced features|Napredne funkcije|Erweiterte Funktionen|Дополнительные функции|Додаткові функції|高级功能
+Additional settings|Dodatne postavke|Weitere Einstellungen|Другие настройки|Інші налаштування|更多设置
+Digital wellbeing|Digitalna dobrobit|Digitales Wohlbefinden|Цифровое благополучие|Цифровий добробут|数字健康
+Parental controls|Roditeljski nadzor|Kindersicherung|Родительский контроль|Батьківський контроль|家长控制
+Device support|Podrška za uređaj|Gerätesupport|Поддержка устройства|Підтримка пристрою|设备支持
+Apps|Aplikacije|Apps|Приложения|Програми|应用程序
+General management|Opšte upravljanje|Allgemeine Verwaltung|Общие настройки|Загальне керування|常规管理
+Accessibility|Pristupačnost|Eingabehilfe|Специальные возможности|Доступність|辅助功能
+User manual|Uputstvo za korisnike|Benutzerhandbuch|Руководство пользователя|Посібник користувача|用户手册
+About phone|O telefonu|Telefoninfo|Сведения о телефоне|Про телефон|关于手机
+Developer options|Programerske opcije|Entwickleroptionen|Параметры разработчика|Параметри розробника|开发者选项
+Language|Jezik|Sprache|Язык|Мова|语言
+Date and time|Datum i vrijeme|Datum und Uhrzeit|Дата и время|Дата й час|日期和时间
+Keyboard|Tastatura|Tastatur|Клавиатура|Клавіатура|键盘
+Reset|Ponovno postavi|Zurücksetzen|Сброс|Скидання|重置
+The selected language is used across the sandbox. Screens made from screenshots stay as they are.|Odabrani jezik se koristi u simulaciji. Ekrani napravljeni od snimaka ostaju isti.|Die gewählte Sprache gilt in der Simulation. Screenshot-Bildschirme bleiben unverändert.|Выбранный язык используется в симуляторе. Экраны из скриншотов не меняются.|Вибрана мова використовується в симуляторі. Екрани зі знімків не змінюються.|所选语言用于模拟器。由截图制作的屏幕保持不变。
+Phone|Telefon|Telefon|Телефон|Телефон|电话
+Messages|Poruke|Nachrichten|Сообщения|Повідомлення|信息
+Camera|Kamera|Kamera|Камера|Камера|相机
+Gallery|Galerija|Galerie|Галерея|Галерея|图库
+Contacts|Kontakti|Kontakte|Контакты|Контакти|联系人
+Play Store|Play trgovina|Play Store|Play Маркет|Play Маркет|Play 商店
+Clock|Sat|Uhr|Часы|Годинник|时钟
+Studio|Kreativni studio|Studio|Студия|Студія|创作工作室
+Music|Muzika|Musik|Музыка|Музика|音乐
+Swipe up to unlock|Prevucite gore za otključavanje|Zum Entsperren nach oben wischen|Проведите вверх для разблокировки|Проведіть угору, щоб розблокувати|向上滑动解锁
+Get started|Započni|Los geht’s|Начать|Почати|开始使用
+Switch to ColorOS|Pređi na ColorOS|Zu ColorOS wechseln|Перейти на ColorOS|Перейти на ColorOS|切换到 ColorOS
+Back to One UI|Nazad na One UI|Zurück zu One UI|Вернуться в One UI|Назад до One UI|返回 One UI
+Supported|Podržano|Unterstützt|Поддерживается|Підтримується|支持
+Inbox|Ulazni sandučić|Posteingang|Входящие|Вхідні|收件箱
+Your Story|Tvoja priča|Deine Story|Ваша история|Ваша історія|你的快拍
+Calling…|Pozivanje…|Anrufen…|Вызов…|Виклик…|正在呼叫…
+You are now a developer!|Sada ste programer!|Du bist jetzt Entwickler!|Теперь вы разработчик!|Тепер ви розробник!|您已成为开发者！
+Nothing here yet.|Ovdje još nema ničega.|Noch nichts vorhanden.|Здесь пока ничего нет.|Тут поки нічого немає.|这里还什么都没有。`.split('\n').forEach(l=>{const[en,...v]=l.split('|');DICT[en]=v});
+const CY={a:'а',b:'б',c:'ц',č:'ч',ć:'ћ',d:'д',đ:'ђ',e:'е',f:'ф',g:'г',h:'х',i:'и',j:'ј',k:'к',l:'л',m:'м',n:'н',o:'о',p:'п',r:'р',s:'с',š:'ш',t:'т',u:'у',v:'в',z:'з',ž:'ж',lj:'љ',nj:'њ',dž:'џ'};
+const cyr=t=>t.split(/(Galaxy|Google|ColorOS|One UI|Play|AI|AOD)/).map((p,i)=>i%2?p:p.replace(/lj|nj|dž|[a-zčćđšž]/gi,m=>{const c=CY[m.toLowerCase()];return!c?m:m[0]==m[0].toLowerCase()?c:c.toUpperCase()})).join('');
+function tr(en){const v=DICT[en];if(!v||LANG=='en')return en;return LANG=='bc'?cyr(v[0]):v[{bs:0,de:1,ru:2,uk:3,zh:4}[LANG]]}
+function translate(n){if(n.nodeType!=3)return n.childNodes.forEach(translate);const t=n.nodeValue.trim();if(n._k&&t!==n._v)n._k=null;const k=n._k||(DICT[t]?t:null);if(!k)return;const v=tr(k);n._k=k;n._v=v;if(t!==v)n.nodeValue=v}
+new MutationObserver(m=>m.forEach(r=>r.type=='characterData'?translate(r.target):r.addedNodes.forEach(translate))).observe($('screen'),{childList:true,subtree:true,characterData:true});
+function setLang(l,save){LANG=l;document.documentElement.lang=LOC();translate($('screen'));tick();if(save)try{localStorage.setItem('lang',l)}catch(e){}}
+function detectLang(){try{const s=localStorage.getItem('lang');if(NAMES[s])return s}catch(e){}
+ for(const x of navigator.languages||[navigator.language]){const t=(x||'').toLowerCase(),b=t.split('-')[0];if(b=='bs')return t.includes('cyrl')?'bc':'bs';if(b=='zh'){if(/hant|tw|hk|mo/.test(t))continue;return'zh'}if(['de','en','ru','uk'].includes(b))return b}return'en'}
+function label(p,text,css){const d=document.createElement('div');d.className='tl';d.style.cssText=css;d.textContent=text;p.append(d);return d}
+const ROWS=['Device care','Connections','Connected devices','Galaxy AI','Modes and routines','Sounds and vibration','Notifications','Display','Battery','Wallpaper and style','Themes','Home screen','Lock screen and AOD','Security and privacy','Location','Safety and emergency','Accounts and backup','Google services','Advanced features','Additional settings','Digital wellbeing','Parental controls','Device support','Apps','General management','Accessibility','User manual','About phone','Developer options'];
+const ROWY=[495,579,640,724,785,846,907,991,1052,1136,1197,1258,1319,1403,1464,1525,1609,1670,1754,1815,1899,1960,2021,2082,2166,2227,2311,2372,2433];
+function settingsText(b,sc){const p=sc.firstChild,y=v=>(v-46)*1080/421;ROWS.forEach((t,i)=>label(p,t,`left:204px;top:${y(ROWY[i])-30}px;font-size:${t.length>22?40:46}px;line-height:60px`));
+ label(p,'Settings',`left:0;width:1080px;text-align:center;top:${y(172)-60}px;font:700 100px/120px Figtree;color:#3a4558`);label(p,'Search',`left:310px;top:${y(2517)-30}px;font-size:44px;line-height:60px;color:#777`);
+ row(sc,y(2166)-70,140,'General management',()=>general(b))}
+function listPage(b,title){const p=document.createElement('div');p.className='lp';const h=document.createElement('h2'),back=document.createElement('button');back.textContent='‹';back.ariaLabel='Back';back.onclick=()=>p.remove();
+ const n=document.createElement('span');n.textContent=title;h.append(back,n);p.append(h);b.append(p);p.animate([{transform:'translateX(100%)'},{transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.9,.25,1)'});return p}
+function card(p,items){const c=document.createElement('div');c.className='card';items.forEach(([t,fn,sub])=>{const d=document.createElement('button');d.append(t);if(sub){const s=document.createElement('div');s.textContent=sub;s.style.cssText='font-size:36px;color:#4a6080';d.append(s)}if(fn)d.onclick=fn;c.append(d)});p.append(c);return c}
+function general(b){const p=listPage(b,'General management');card(p,[['Language',()=>languages(b),NAMES[LANG]]]);card(p,[['Date and time']]);card(p,[['Keyboard']]);card(p,[['Reset']])}
+function languages(b){const p=listPage(b,'Language'),n=document.createElement('div');n.textContent='The selected language is used across the sandbox. Screens made from screenshots stay as they are.';n.style.cssText='font-size:40px;padding:0 55px 60px';p.append(n);
+ card(p,Object.entries(NAMES).map(([k,v])=>[(k==LANG?'✓  ':'')+v,()=>{setLang(k,true);b.querySelectorAll('.lp').forEach(e=>e.remove());general(b);languages(b)}]))}
 
 function toast(t){const e=$('toast');e.textContent=t;e.getAnimations().forEach(a=>a.cancel());e.animate([{opacity:0},{opacity:1,offset:.1},{opacity:1,offset:.85},{opacity:0}],2000)}
 function scroller(b,src,h){const sc=document.createElement('div');sc.className='scr';sc.innerHTML=`<div style="position:relative;height:${h}px"><img src="${src}" width="1080"></div>`;b.append(sc);
@@ -502,7 +588,7 @@ function page(b,src){const p=document.createElement('div');p.className='page';p.
  spot(p,50,40,120,120,'Back',()=>p.animate([{transform:'none'},{transform:'translateX(100%)'}],220).onfinish=()=>p.remove());
  p.animate([{transform:'translateX(100%)'},{transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.9,.25,1)'});return p}
 function settings(b){const sc=scroller(b,'settings.jpg',6490);
- row(sc,5900,140,'O telefonu',()=>{const a=page(b,'about.jpg');spot(a,30,1375,1020,150,'Informacije o softveru',()=>{
+ settingsText(b,sc);row(sc,5900,140,'O telefonu',()=>{const a=page(b,'about.jpg');spot(a,30,1375,1020,150,'Informacije o softveru',()=>{
   const p=page(b,'software.jpg');let n=0,last=0,dev=0;
   spot(p,30,390,1020,190,'Android verzija',()=>{n=Date.now()-last<600?n+1:1;last=Date.now();if(n==3){n=0;egg()}});
   spot(p,30,1220,1020,190,'Broj podverzije',()=>{if(++dev<7){if(dev>3)toast(`${7-dev} steps away from being a developer`)}else toast('You are now a developer!')})})})}
@@ -587,4 +673,9 @@ function startRec(){if(rec)return;if(!window.MediaRecorder||!cv.captureStream)re
  bar.style.display='block';$('screen').classList.add('recording');mr.start(1000);loop()}
 $('recbar').onclick=()=>rec&&rec.stop();
 {const b=$('qs').querySelector('[aria-label="Screen recorder"]');b.onclick=()=>{if(rec)return rec.stop();$('qs').classList.remove('on');$('status').style.visibility='';startRec()}}
+// drawer labels, then pick the language
+{const X=[165,414,663,912],put=(pg,rows)=>rows.forEach((r,j)=>r.forEach((t,i)=>t&&label(pg,t,`left:${X[i]-125}px;width:250px;top:${486+289*j}px;text-align:center;overflow:hidden;color:#fff;font-size:34px;line-height:46px`)));
+put(pg1,[['Samsung','Google','Play Store','Store'],['Phone','Messages','Camera','Gallery'],['Contacts','Settings','YouTube','Expert RAW'],['Studio','BitChord','Magisk','Clock'],['iOneUi','Root Checker','APKMirror','Activity Launcher'],['Good Lock','Theme Park','PrismLock']]);
+put(pg2,[['KWGT','TikTok','zFont 3','Chai'],['USA VPN','Phone','Spotify','Outlook'],['CapCut','NodeVideo','Hypic','3DMark'],['iDroid','Talkie','AnTuTu','AnTuTu 3D'],['Music','OneOS']]);}
+setLang(detectLang());
 </script>
