@@ -117,6 +117,19 @@ body.fs #fsbtn{background:#0007;color:#fff;width:36px;height:36px}
 .lp button{display:block;width:100%;min-height:155px;padding:25px 55px;text-align:left;font:50px Figtree,sans-serif;background:#fcfcfc;color:#111;border-bottom:2px solid #e4e4e4}
 .lp h2 button{width:110px;min-height:0;padding:0;background:none;border:0;font-size:80px}
 .lp .card{border-radius:80px;overflow:hidden;margin-bottom:60px}
+#cstatus,#island{display:none}
+#screen.cos #status>img,#screen.cos #status>b{display:none}
+#screen.cos #status>#cstatus{display:block;position:absolute;left:-35px;top:-40px;width:1080px;height:46px;color:#000;font:600 44px/56px Figtree,sans-serif}
+#cstatus div{position:absolute;top:24px;height:56px;white-space:nowrap}
+#screen.cos #island{display:block}
+#island{position:absolute;z-index:7;left:465px;top:14px;width:150px;height:74px;border-radius:40px;background:#000;cursor:pointer;transition:left .45s cubic-bezier(.2,1.3,.35,1),width .45s cubic-bezier(.2,1.3,.35,1)}
+#island.on{left:320px;width:440px}
+#island span{position:absolute;top:0;font:500 38px/74px Figtree,sans-serif;color:#fff;pointer-events:none;opacity:0;transition:opacity .25s}
+#island.on span{opacity:1}
+#island .dot{left:38px;top:22px;width:30px;height:30px;border-radius:50%;background:#ff6b5e}
+#island .dot.music{background:#2ee6a0}
+#island .time{right:36px}
+#screen.cos #recbar,#screen.cos #chip{display:none!important}
 </style>
 <div id="stage" style="position:fixed;inset:0;overflow:hidden">
 <div id="phone">
@@ -139,7 +152,8 @@ body.fs #fsbtn{background:#0007;color:#fff;width:36px;height:36px}
  <div id="cos" class="full"></div><div id="cdrawer" class="full"></div><div id="boot"></div>
  <div id="lock" class="full"><div id="date" style="top:345px;font:600 60px Figtree"></div><div id="lt" style="top:420px;font:270px Anton"></div><div style="top:2200px;font-size:48px">Swipe up to unlock</div><div style="top:2268px;font-size:40px">tt: @mi.vfx</div></div>
  <div id="qs" class="full"></div>
- <div id="status"><img src="status.png"><b id="st"></b></div>
+ <div id="island" role="button" aria-label="Dynamic Island"><span class="dot"></span><span class="time"></span></div>
+ <div id="status"><div id="cstatus"><div id="ctime" style="left:58px"></div><div style="left:178px;width:101px;background:url(cos-left.png) center/contain no-repeat"></div><div style="right:52px;width:263px;background:url(cos-right.png) center/contain no-repeat"></div></div><img src="status.png"><b id="st"></b></div>
  <div id="pill" class="ab" aria-label="Home"></div>
  <div id="dim" class="full"></div>
 </div>
@@ -235,7 +249,7 @@ function launch(n,el){
  const src=el.classList.contains('icon')?el.src:el.dataset.src||'';sp.style.background=src?'#8190ab':'#d5dbe4';if(src)sp.innerHTML=`<img src="${src}" alt="">`;
  a.append(sp);const rec={el,win:a,sp,icon:sp.firstElementChild,at:pos(el),s:[[0,0],[0,0],[0,0],[0,0]]};open=rec;live.set(el,rec);$('screen').insertBefore(a,$('lock'));
  a.style.background={play:'#fff',messages:'#ebeef5',google:'#fff',camera:'#000',youtube:'#000',tiktok:'#000',oneos:'#06121f',cossettings:'#000',internet:'#f6f6f8',chrome:'#f6f6f8',store:'#fcfbfe',music:'#f0f0f0'}[n]||'#f0f0f0';
- $('status').style.filter=['camera','youtube','tiktok','oneos','cossettings'].includes(n)||cosOn&&n=='gallery'&&0?'invert(1)':'';
+ $('status').style.filter=['camera','youtube','tiktok','oneos','cossettings'].includes(n)||cosOn&&n=='gallery'&&0?'invert(1)':cosOn?'none':'';
  if(n=='oneos')oneos(b);
  else if(n=='cossettings')cosSettings(b);
  else if(n=='tiktok')tiktok(b);
@@ -366,7 +380,7 @@ function player(b){const p=document.createElement('div');p.className='ms';p.styl
  const showCard=()=>{c.style.display='block';c.animate([{opacity:0,transform:'scale(.3,.15)',transformOrigin:'25% 0'},{opacity:1,transform:'none',transformOrigin:'25% 0'}],{duration:420,easing:'cubic-bezier(.2,1.25,.32,1)'});sync();nowBar()};
  $('chip').onclick=()=>c.style.display=='block'?(c.style.display='none',nowBar()):showCard();
  c.onpointerdown=e=>e.stopPropagation();
- $('screen').addEventListener('pointerdown',e=>{if(c.style.display=='block'&&!c.contains(e.target)&&e.target!=$('chip')){c.style.display='none';nowBar()}});
+ $('screen').addEventListener('pointerdown',e=>{if(c.style.display=='block'&&!c.contains(e.target)&&e.target!=$('chip')&&e.target!=$('island')){c.style.display='none';nowBar()}});
  showTrack();spot($('qs'),51,1545,978,200,'Music player',()=>{home();showCard()})}
 
 const unload=v=>{if(v.getAttribute('src')){v.pause();v.removeAttribute('src');v.load()}};
@@ -399,8 +413,8 @@ function oneos(b){const page=src=>{b.innerHTML=`<img src="${src}" width="1080">`
   const pill=(x,y,w,h,text,bg,fn)=>{const d=spot(b,x,y,w,h,text,fn);d.textContent=text;d.style.cssText+=`;background:${bg};color:#fff;font:600 48px Figtree,sans-serif`};
   pill(155,485,474,138,'Supported','#14142a',()=>{});pill(240,1930,600,160,cosOn?'Back to One UI':'Switch to ColorOS','#2f6fe0',()=>boot(!cosOn))};
  if(cosOn)return main();page('oneos-welcome.jpg');spot(b,138,1988,804,175,'Get started',main)}
-function cosSettings(b){b.style.background='#000';const sc=scroller(b,'cos-settings.jpg',5614);
- row(sc,5030,150,'About device',()=>{const p=page(b,'cos-about.jpg');p.style.background='#000';p.querySelector('[aria-label=Back]').style.top='20px'})}
+function cosSettings(b){b.style.background='#000';const sc=scroller(b,'cos-settings.jpg',5677);
+ row(sc,5029,156,'About device',()=>{const p=page(b,'cos-about.jpg');p.style.background='#000';p.querySelector('[aria-label=Back]').style.top='20px'})}
 
 function tiktok(b){
  const root=document.createElement('div');root.className='tt';b.append(root);
@@ -634,7 +648,7 @@ function paint(el,alpha,q,f){const c=getComputedStyle(el);if(c.display=='none'||
  const r=el.getBoundingClientRect(),x=(r.left-q.left)*f,y=(r.top-q.top)*f,w=r.width*f,h=r.height*f;
  if(w&&h&&(x>719||y>1599||x+w<1||y+h<1))return;
  const k=el.offsetWidth?w/el.offsetWidth:q.width*f/1080,rad=(parseFloat(c.borderTopLeftRadius)||0)*k,see=c.visibility!='hidden',tag=el.tagName;
- cx.save();cx.globalAlpha=a;
+ cx.save();cx.globalAlpha=a;if(c.filter.includes('invert')&&'filter' in cx)cx.filter='invert(1)';
  const m=c.clipPath.match(/^inset\((.+)\)$/);
  if(m){const [vals,round]=m[1].split(' round '),v=vals.split(' '),num=(t,full)=>t.endsWith('%')?parseFloat(t)/100*full:parseFloat(t)*k,
   top=num(v[0],h),bottom=num(v[2]??v[0],h),left=num(v[3]??v[1]??v[0],w),right=num(v[1]??v[0],w);box(x+left,y+top,w-left-right,h-top-bottom,(parseFloat(round)||0)*k);cx.clip()}
@@ -678,4 +692,10 @@ $('recbar').onclick=()=>rec&&rec.stop();
 put(pg1,[['Samsung','Google','Play Store','Store'],['Phone','Messages','Camera','Gallery'],['Contacts','Settings','YouTube','Expert RAW'],['Studio','BitChord','Magisk','Clock'],['iOneUi','Root Checker','APKMirror','Activity Launcher'],['Good Lock','Theme Park','PrismLock']]);
 put(pg2,[['KWGT','TikTok','zFont 3','Chai'],['USA VPN','Phone','Spotify','Outlook'],['CapCut','NodeVideo','Hypic','3DMark'],['iDroid','Talkie','AnTuTu','AnTuTu 3D'],['Music','OneOS']]);}
 setLang(detectLang());
+// ColorOS status bar clock and Dynamic Island
+{const isl=$('island'),[dot,time]=isl.children,playing=()=>$('chip').style.display=='block';
+const upd=()=>{$('ctime').textContent=$('st').textContent;const r=!!rec,m=!r&&playing();isl.classList.toggle('on',r||m);dot.className=m?'dot music':'dot';
+ const t=r?$('recbar').textContent.replace('● ',''):m?mmss0(audio.currentTime).padStart(5,'0'):'';if(time.textContent!==t)time.textContent=t};
+upd();setInterval(upd,250);
+isl.onclick=()=>{if(rec)rec.stop();else if(playing())$('chip').onclick();upd()}}
 </script>
